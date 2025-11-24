@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.12)
 
 cmake_policy(SET CMP0077 NEW)
+cmake_policy(SET CMP0091 NEW)
 
 if ("${CMAKE_MAJOR_VERSION}.${CMAKE_MINOR_VERSION}" VERSION_GREATER_EQUAL "3.24")
     cmake_policy(SET CMP0135 NEW)
@@ -27,6 +28,19 @@ if (FASTGLTF_COMPILE_AS_CPP20)
     set(FASTGLTF_COMPILE_TARGET cxx_std_20)
 else ()
     set(FASTGLTF_COMPILE_TARGET cxx_std_17)
+endif ()
+
+# CXX flags
+if (UNIX)
+    # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -gdwarf-4")
+    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17 -static-libgcc -static-libstdc++")
+elseif (WIN32)
+    if (${CMAKE_BUILD_TYPE} STREQUAL Debug)
+        set (CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDebug")
+    elseif (${CMAKE_BUILD_TYPE} STREQUAL RelWithDebInfo)
+        set (CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+    endif ()
+    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /utf-8")
 endif ()
 
 # physics rigid bodies depends on implicit shapes
