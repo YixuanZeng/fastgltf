@@ -1485,6 +1485,16 @@ fg::Expected<fg::Asset> fg::Parser::parse(simdjson::dom::object root, Category c
 			info.generator = std::string { generator };
 		}
 
+		if (config.extrasCallback != nullptr) {
+			dom::object extrasObject;
+			if (auto extrasError = assetInfo["extras"].get_object().get(extrasObject); extrasError == SUCCESS) {
+				config.extrasCallback(&extrasObject, 0, Category::Asset, config.userPointer);
+			}
+			else if (extrasError != NO_SUCH_FIELD) {
+				return Error::InvalidGltf;
+			}
+		}
+
 		asset.assetInfo = std::move(info);
 	}
 
